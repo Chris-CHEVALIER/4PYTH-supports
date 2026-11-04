@@ -7,28 +7,12 @@ body:
     attributes:
       value: |
         Les créneaux déjà pris sont affichés sur la [page des soutenances](https://chris-chevalier.github.io/4PYTH-supports/soutenances.html). Le premier arrivé garde le créneau.
-  - type: dropdown
+  - type: input
     id: creneau
     attributes:
       label: Créneau
-      options:
-        - 9h30 – 9h50
-        - 9h50 – 10h10
-        - 10h10 – 10h30
-        - 10h30 – 10h50
-        - 10h50 – 11h10
-        - 11h10 – 11h30
-        - 11h30 – 11h50
-        - 11h50 – 12h10
-        - 12h10 – 12h30
-        - 12h30 – 12h50
-        - 14h00 – 14h20
-        - 14h20 – 14h40
-        - 14h40 – 15h00
-        - 15h00 – 15h20
-        - 15h20 – 15h40
-        - 15h40 – 16h00
-        - 16h00 – 16h20
+      description: Rempli par la page des soutenances. Ne le modifiez pas.
+      placeholder: 9h30 – 9h50
     validations:
       required: true
   - type: input
