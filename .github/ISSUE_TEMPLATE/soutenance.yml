@@ -1,0 +1,57 @@
+name: Créneau de soutenance
+description: Réservez votre créneau de soutenance du jeudi 5 novembre (un seul par étudiant).
+title: "Soutenance · "
+labels: ["soutenance"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Les créneaux déjà pris sont affichés sur la [page des soutenances](https://chris-chevalier.github.io/4PYTH-supports/soutenances.html). Le premier arrivé garde le créneau.
+  - type: dropdown
+    id: creneau
+    attributes:
+      label: Créneau
+      options:
+        - 9h30 – 9h50
+        - 9h50 – 10h10
+        - 10h10 – 10h30
+        - 10h30 – 10h50
+        - 10h50 – 11h10
+        - 11h10 – 11h30
+        - 11h30 – 11h50
+        - 11h50 – 12h10
+        - 12h10 – 12h30
+        - 12h30 – 12h50
+        - 14h00 – 14h20
+        - 14h20 – 14h40
+        - 14h40 – 15h00
+        - 15h00 – 15h20
+        - 15h20 – 15h40
+        - 15h40 – 16h00
+        - 16h00 – 16h20
+    validations:
+      required: true
+  - type: input
+    id: nom
+    attributes:
+      label: Prénom et initiale du nom
+      placeholder: Manon C.
+    validations:
+      required: true
+  - type: checkboxes
+    id: prerequis
+    attributes:
+      label: Ma base est solide
+      options:
+        - label: Mon programme se lance sans erreur avec python main.py.
+          required: true
+        - label: Les options [0] à [6] du menu fonctionnent (TP1 et TP2).
+          required: true
+        - label: Mes classes sont dans leurs fichiers et test_classes.py s'exécute sans erreur.
+          required: true
+        - label: J'ai commencé la sauvegarde du TP3 (to_dict(), options [7] et [8]).
+          required: true
+        - label: Mon dernier code est poussé sur mon dépôt 4pyth-fondation-nom-prenom.
+          required: true
+        - label: Je sais expliquer chaque ligne de mon code sans IA.
+          required: true

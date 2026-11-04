@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créneaux de soutenance – 4PYTH</title>
+  <link rel="stylesheet" href="assets/css/enonce.css">
+  <style>
+    .prerequis label { display: flex; gap: 12px; align-items: flex-start; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+    .prerequis label:hover { background: var(--gris-clair); }
+    .prerequis input { width: 20px; height: 20px; margin-top: 4px; flex: 0 0 auto; accent-color: var(--marine); }
+    .etat-liste { font-weight: 700; margin: 10px 0 0; }
+    .barre { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0; font-size: 15px; }
+    .bouton { font: 700 15px var(--police); border: 0; border-radius: 6px; padding: 7px 16px; cursor: pointer; background: var(--ambre); color: var(--marine); text-decoration: none; display: inline-block; }
+    .bouton:hover { filter: brightness(1.05); }
+    .bouton.secondaire { background: var(--gris-clair); }
+    .bouton[aria-disabled="true"] { background: var(--gris-clair); color: #8A9AB5; cursor: not-allowed; pointer-events: none; }
+    td.heure { font-weight: 700; white-space: nowrap; width: 150px; }
+    td.action { text-align: right; width: 140px; }
+    tr.pris td { color: #5D6F8E; }
+    tr.pris td.qui { color: var(--marine); font-weight: 700; }
+    tr.pause td { background: var(--ambre-clair) !important; font-weight: 700; text-align: center; }
+    .compteur { font-weight: 700; }
+    .alerte { background: #FDECEC; border-left: 6px solid #C0392B; padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; }
+    .note { font-size: 14px; color: #5D6F8E; }
+  </style>
+</head>
+<body>
+
+<header class="entete">
+  <div class="panneau"><img src="assets/charte/logo-hexagone.png" alt="École Hexagone"></div>
+  <div class="titre">
+    <h1>Créneaux de soutenance</h1>
+    <p><span class="code-module">4PYTH</span> – Projet fil rouge « Fondation » · Jeudi 5 novembre</p>
+  </div>
+</header>
+
+<main>
+
+  <div class="encadre marine">
+    <span class="intitule">La soutenance en bref</span>
+    <ul>
+      <li>Je vous reçois un par un pendant 20 minutes. Vous me montrez votre programme. Puis vous m'expliquez une partie de votre code
+        que je choisis et vous la modifiez en direct, sans IA.</li>
+      <li>Ne réservez qu'avec une <strong>base solide</strong> : un projet qui fonctionne et que vous comprenez. Si vous avez besoin de temps
+        pour avancer, prenez un créneau de l'après-midi.</li>
+      <li>Le projet reste à rendre <strong>au plus tard à 16h30</strong>, même si vous soutenez le matin.</li>
+    </ul>
+  </div>
+
+  <h2><span class="num">1</span> Vérifiez votre projet</h2>
+  <p>Cochez chaque point qui est vrai pour votre projet. Le bouton « Réserver » s'active quand tout est coché.</p>
+  <div class="prerequis" id="prerequis">
+    <label><input type="checkbox"> <span>Mon programme se lance sans erreur avec <code>python main.py</code>.</span></label>
+    <label><input type="checkbox"> <span>Les options [0] à [6] du menu fonctionnent (TP1 et TP2).</span></label>
+    <label><input type="checkbox"> <span>Mes classes sont dans leurs fichiers (<code>person.py</code>, <code>spaceship.py</code>, <code>fleet.py</code>)
+      et <code>test_classes.py</code> s'exécute sans erreur.</span></label>
+    <label><input type="checkbox"> <span>J'ai commencé la sauvegarde du TP3 (<code>to_dict()</code>, options [7] et [8]).</span></label>
+    <label><input type="checkbox"> <span>Mon dernier code est poussé sur mon dépôt <code>4pyth-fondation-nom-prenom</code>.</span></label>
+    <label><input type="checkbox"> <span>Je sais expliquer chaque ligne de mon code sans IA.</span></label>
+  </div>
+  <p class="etat-liste" id="etat-liste"></p>
+
+  <h2><span class="num">2</span> Choisissez votre créneau</h2>
+  <ol>
+    <li>Cliquez sur « Réserver » en face d'un créneau libre. GitHub ouvre un formulaire prérempli : connectez-vous avec votre compte GitHub.</li>
+    <li>Indiquez votre prénom et l'initiale de votre nom. Recochez les points puis cliquez sur <strong>Create</strong>.</li>
+    <li>Revenez sur cette page puis cliquez sur « Actualiser » : votre nom apparaît en face du créneau.</li>
+  </ol>
+  <p class="note">
+    Votre réservation est une <em>issue</em>, c'est-à-dire un ticket ouvert dans le dépôt public du site du cours.
+    Votre identifiant GitHub et votre prénom y sont donc visibles de tous.
+  </p>
+
+  <div class="barre">
+    <button class="bouton secondaire" id="actualiser" type="button">Actualiser</button>
+    <span id="statut">Chargement des réservations…</span>
+  </div>
+  <div id="erreur"></div>
+
+  <table>
+    <thead><tr><th>Créneau</th><th>Étudiant</th><th></th></tr></thead>
+    <tbody id="creneaux"></tbody>
+  </table>
+
+  <h3>Les règles</h3>
+  <ul>
+    <li>Le premier arrivé garde le créneau. Une réservation arrivée après celle d'un autre étudiant n'est pas retenue.</li>
+    <li>Un seul créneau par étudiant : seule votre première réservation compte.</li>
+    <li>Pour changer de créneau, ouvrez votre réservation (lien sur votre nom) puis cliquez sur <strong>Close issue</strong>.
+      Réservez ensuite un autre créneau.</li>
+    <li>Un empêchement le jour même ? Écrivez-moi : <a href="mailto:chris.chevalier@ecole-hexagone.com">chris.chevalier@ecole-hexagone.com</a>.</li>
+  </ul>
+
+</main>
+
+<footer class="pied">Chris CHEVALIER · <a href="mailto:chris.chevalier@ecole-hexagone.com" style="color: inherit;">chris.chevalier@ecole-hexagone.com</a></footer>
+
+<script>
+  const REPO = "Chris-CHEVALIER/4PYTH-supports";
+  const SLOTS = [
+    "9h30 – 9h50", "9h50 – 10h10", "10h10 – 10h30", "10h30 – 10h50", "10h50 – 11h10",
+    "11h10 – 11h30", "11h30 – 11h50", "11h50 – 12h10", "12h10 – 12h30", "12h30 – 12h50",
+    "14h00 – 14h20", "14h20 – 14h40", "14h40 – 15h00", "15h00 – 15h20", "15h20 – 15h40",
+    "15h40 – 16h00", "16h00 – 16h20",
+  ];
+  const ISSUES_URL = `https://github.com/${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3Asoutenance`;
+  const checks = [...document.querySelectorAll("#prerequis input")];
+  let bookings = {};
+
+  function ready() {
+    return checks.every(box => box.checked);
+  }
+
+  // Lit une section « ### Titre » du corps d'une issue créée par le formulaire
+  function section(body, title) {
+    const match = (body || "").match(new RegExp("### " + title + "\\s*\\n+([^\\n]+)"));
+    return match ? match[1].trim() : "";
+  }
+
+  // Premier arrivé, premier servi : un créneau par étudiant, un étudiant par créneau
+  function assign(issues) {
+    const result = {};
+    const seen = new Set();
+    issues
+      .filter(issue => !issue.pull_request)
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .forEach(issue => {
+        const slot = section(issue.body, "Créneau");
+        const login = issue.user.login;
+        if (!SLOTS.includes(slot) || result[slot] || seen.has(login)) return;
+        seen.add(login);
+        result[slot] = { name: section(issue.body, "Prénom et initiale du nom") || login, login, url: issue.html_url };
+      });
+    return result;
+  }
+
+  function bookUrl(slot) {
+    const params = new URLSearchParams({ template: "soutenance.yml", title: "Soutenance · " + slot, creneau: slot });
+    return `https://github.com/${REPO}/issues/new?${params}`;
+  }
+
+  function render() {
+    const tbody = document.getElementById("creneaux");
+    tbody.replaceChildren();
+    SLOTS.forEach((slot, index) => {
+      if (index === 10) {
+        const pause = tbody.insertRow();
+        pause.className = "pause";
+        const cell = pause.insertCell();
+        cell.colSpan = 3;
+        cell.textContent = "Pause de 13h à 14h";
+      }
+      const row = tbody.insertRow();
+      row.insertCell().textContent = slot;
+      row.cells[0].className = "heure";
+      const who = row.insertCell();
+      who.className = "qui";
+      const action = row.insertCell();
+      action.className = "action";
+      const booking = bookings[slot];
+      if (booking) {
+        row.className = "pris";
+        const link = document.createElement("a");
+        link.href = booking.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = `${booking.name} (@${booking.login})`;
+        who.append(link);
+        action.textContent = "Réservé";
+      } else {
+        who.textContent = "Libre";
+        const button = document.createElement("a");
+        button.className = "bouton";
+        button.textContent = "Réserver";
+        button.href = bookUrl(slot);
+        button.target = "_blank";
+        button.rel = "noopener";
+        button.setAttribute("aria-disabled", String(!ready()));
+        action.append(button);
+      }
+    });
+    const done = checks.filter(box => box.checked).length;
+    document.getElementById("etat-liste").textContent = ready()
+      ? "✅ Tout est coché : choisissez votre créneau."
+      : `${done} point${done > 1 ? "s" : ""} coché${done > 1 ? "s" : ""} sur ${checks.length}.`;
+  }
+
+  async function load() {
+    const status = document.getElementById("statut");
+    const error = document.getElementById("erreur");
+    status.textContent = "Chargement des réservations…";
+    error.replaceChildren();
+    try {
+      const response = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&labels=soutenance&per_page=100`,
+                                   { cache: "no-store" });
+      if (!response.ok) throw new Error(response.status);
+      bookings = assign(await response.json());
+      const free = SLOTS.length - Object.keys(bookings).length;
+      const time = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      status.innerHTML = `<span class="compteur"></span> · mis à jour à ${time}`;
+      status.firstChild.textContent = `${Object.keys(bookings).length} réservé${Object.keys(bookings).length > 1 ? "s" : ""}, ${free} libre${free > 1 ? "s" : ""}`;
+    } catch (e) {
+      status.textContent = "";
+      const box = document.createElement("div");
+      box.className = "alerte";
+      box.innerHTML = "Les réservations n'ont pas pu être chargées. GitHub limite le nombre de consultations : réessayez dans quelques minutes. "
+        + `Vous pouvez aussi consulter <a href="${ISSUES_URL}" target="_blank" rel="noopener">la liste des réservations sur GitHub</a>.`;
+      error.append(box);
+    }
+    render();
+  }
+
+  checks.forEach((box, index) => {
+    try { box.checked = localStorage.getItem("4pyth.soutenance." + index) === "1"; } catch (e) {}
+    box.addEventListener("change", () => {
+      try { localStorage.setItem("4pyth.soutenance." + index, box.checked ? "1" : "0"); } catch (e) {}
+      render();
+    });
+  });
+  document.getElementById("actualiser").addEventListener("click", load);
+  render();
+  load();
+</script>
+</body>
+</html>
