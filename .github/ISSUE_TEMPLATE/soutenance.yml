@@ -12,7 +12,7 @@ body:
     attributes:
       label: Créneau
       description: Rempli par la page des soutenances. Ne le modifiez pas.
-      placeholder: 9h30 – 9h50
+      placeholder: 9h30 – 10h00
     validations:
       required: true
   - type: input
