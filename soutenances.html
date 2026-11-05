@@ -127,6 +127,8 @@
   }
 
   // Premier arrivé, premier servi : un créneau par étudiant, un étudiant par créneau
+  // Seul mon compte peut détenir plusieurs réservations, celles que je pose pour un étudiant
+  const TEACHER = "Chris-CHEVALIER";
   function assign(issues) {
     const result = {};
     const seen = new Set();
@@ -136,7 +138,7 @@
       .forEach(issue => {
         const slot = section(issue.body, "Créneau");
         const login = issue.user.login;
-        if (!SLOTS.includes(slot) || result[slot] || seen.has(login)) return;
+        if (!SLOTS.includes(slot) || result[slot] || (login !== TEACHER && seen.has(login))) return;
         seen.add(login);
         result[slot] = { name: section(issue.body, "Prénom et initiale du nom") || login, login, url: issue.html_url };
       });
